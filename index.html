@@ -58,8 +58,7 @@ a{color:inherit}
 main{max-width:760px;margin:0 auto;padding:84px 16px 48px;display:flex;flex-direction:column;gap:28px}
 /* 多頁：一次只顯示一頁，由上方選單切換 */
 main > section{display:none}
-main > section.active{display:block;animation:pageIn .5s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pageIn{0%{transform:translateY(18px);opacity:0}60%{transform:translateY(-4px);opacity:1}100%{transform:none}}
+main > section.active{display:block}
 .sec-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .sec-title h2{font-size:22px}
 .sec-title .dot{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);flex:none}
@@ -123,11 +122,9 @@ main > section.active{display:block;animation:pageIn .5s cubic-bezier(.34,1.56,.
 .day-tab small{display:block;font-size:11px;color:var(--ink-soft)}
 .day-tab b{display:block;font-weight:400;font-size:18px}
 .day-tab span{font-size:12px}
-.day-tab[aria-selected="true"]{background:var(--yellow);transform:translateY(-2px)}
+.day-tab[aria-selected="true"]{background:var(--yellow);position:relative;top:-2px}
 .day-tab[aria-selected="true"] small{color:var(--ink)}
 .day-panel{padding:0;overflow:hidden}
-.day-panel.pop{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pop{0%{transform:translateY(14px) scale(.96);opacity:.2}60%{transform:translateY(-6px) scale(1.01);opacity:1}100%{transform:none}}
 .day-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:var(--line)}
 .day-head svg{width:92px;height:64px;flex:none}
 .day-head h3{font-size:20px}
@@ -157,7 +154,7 @@ main > section.active{display:block;animation:pageIn .5s cubic-bezier(.34,1.56,.
 .meal-fold[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .meal-fold .when-open,.meal-fold[open] .when-closed{display:none}
 .meal-fold[open] .when-open{display:inline}
-.meal-fold[open] .meal-list{margin-top:6px;animation:pageIn .35s cubic-bezier(.34,1.56,.64,1)}
+.meal-fold[open] .meal-list{margin-top:6px}
 .meal-sub{font-size:11px;padding:0 7px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bamboo);white-space:nowrap}
 .tl-wrap{padding:14px 14px 8px 8px}
 .pgrp{display:block}
@@ -256,8 +253,6 @@ main > section.active{display:block;animation:pageIn .5s cubic-bezier(.34,1.56,.
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(62,58,57,.45)}
 .modal[hidden]{display:none}
 .modal-card{position:relative;width:min(100%,360px);background:var(--paper);border:var(--line);border-radius:26px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:8px}
-.modal.show .modal-card{animation:modalPop .45s cubic-bezier(.34,1.56,.64,1)}
-@keyframes modalPop{0%{transform:scale(.85) translateY(16px);opacity:0}100%{transform:none;opacity:1}}
 .modal-x{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;padding:0;background:var(--paper);border:2.5px solid var(--ink);border-radius:50%;cursor:pointer}
 .modal-x svg{width:18px;height:18px}
 .modal-x:active{transform:scale(.92)}
@@ -354,7 +349,7 @@ footer .credit{text-align:right;font-size:11px;opacity:.6;margin-top:18px}
 .data-btns button:active{transform:scale(.96)}
 /* 底部提示 */
 .toast-wrap{position:fixed;left:0;right:0;bottom:0;z-index:110;display:flex;justify-content:center;padding:0 16px calc(16px + env(safe-area-inset-bottom));pointer-events:none}
-.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:440px;padding:10px 14px;font-size:14px;line-height:1.5;background:#FFF6DA;border:var(--line);border-radius:18px;animation:pageIn .35s cubic-bezier(.34,1.56,.64,1)}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:440px;padding:10px 14px;font-size:14px;line-height:1.5;background:#FFF6DA;border:var(--line);border-radius:18px}
 .toast[hidden]{display:none}
 .toast span{min-width:0;overflow-wrap:anywhere}
 .toast button{flex:none;min-height:36px;padding:2px 14px;border:2.5px solid var(--ink);border-radius:999px;background:var(--yellow);cursor:pointer}
@@ -705,7 +700,8 @@ footer .credit{text-align:right;font-size:11px;opacity:.6;margin-top:18px}
     document.getElementById('toastMsg').textContent = msg;
     btn.hidden = !label; btn.textContent = label || '';
     btn.onclick = function(){ hideToast(); if (action) action(); };
-    document.getElementById('toast').hidden = false;
+    var box = document.getElementById('toast');
+    box.hidden = false; bounce(box, 16, 400);
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 8000);
   }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -714,6 +710,19 @@ footer .credit{text-align:right;font-size:11px;opacity:.6;margin-top:18px}
 
   /* ---------- 減少動態效果（跟隨系統設定） ---------- */
   function calm(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  /* ---------- 彈跳特效 ----------
+     只上下移動、不縮放，每一格都停在整數的螢幕像素上，框線和文字才不會糊 */
+  function bounce(el, px, ms){
+    if (!el.animate || calm()) return;
+    var dpr = window.devicePixelRatio || 1, n = Math.round(ms / 8), frames = [], last = null;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, y = Math.round(px * (1 - t) * (1 - t) * Math.cos(2.5 * Math.PI * t) * dpr);
+      if (y !== last || i === n) frames.push({offset: t, transform: 'translateY(' + y / dpr + 'px)', easing: 'step-end'});
+      last = y;
+    }
+    el.animate(frames, ms);
+  }
 
   /* ---------- 選單右滑提示 ---------- */
   var hints = [];
@@ -939,14 +948,14 @@ footer .credit{text-align:right;font-size:11px;opacity:.6;margin-top:18px}
   function openModal(el, from){
     openEl = el; lastFocus = from;
     el.hidden = false;
-    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    bounce(el.querySelector('.modal-card'), 16, 450);
     document.body.style.overflow = 'hidden';
     el.querySelector('.modal-x').focus({preventScroll:true});
     try { history.pushState({modal:1}, ''); pushed = true; } catch(e) { pushed = false; }
   }
   function hideModal(){
     if (!openEl) return;
-    openEl.hidden = true; openEl.classList.remove('show'); openEl = null;
+    openEl.hidden = true; openEl = null;
     document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus({preventScroll:true});
   }
@@ -1151,7 +1160,7 @@ footer .credit{text-align:right;font-size:11px;opacity:.6;margin-top:18px}
       tabs.children[i+1].click();
       document.getElementById('days').scrollIntoView({block:'start', behavior: calm() ? 'auto' : 'smooth'});
     });
-    if (animate && !calm()) { panel.classList.remove('pop'); void panel.offsetWidth; panel.classList.add('pop'); }
+    if (animate) bounce(panel, 14, 550);
     curDay = i; save(function(s){ s.day = i; }, true);
   }
   tabs.addEventListener('click', function(e){
@@ -1159,6 +1168,9 @@ footer .credit{text-align:right;font-size:11px;opacity:.6;margin-top:18px}
     renderDay(+b.dataset.i, true);
     b.scrollIntoView({block:'nearest', inline:'center', behavior: calm() ? 'auto' : 'smooth'});
   });
+  document.getElementById('dayPanel').addEventListener('toggle', function(e){ // 展開餐廳清單
+    if (e.target.open) bounce(e.target.querySelector('.meal-list'), 12, 350);
+  }, true);
   tabs.addEventListener('keydown', function(e){
     var cur = curDay, n = null;
     if (e.key === 'ArrowRight') n = Math.min(days.length - 1, cur + 1);
@@ -1344,7 +1356,11 @@ footer .credit{text-align:right;font-size:11px;opacity:.6;margin-top:18px}
   var pages = links.map(function(a){ return a.getAttribute('href').slice(1); });
   function show(name){
     if (pages.indexOf(name) < 0) name = 'home';
-    pages.forEach(function(p){ document.getElementById(p).classList.toggle('active', p === name); });
+    pages.forEach(function(p){
+      var sec = document.getElementById(p), was = sec.classList.contains('active');
+      sec.classList.toggle('active', p === name);
+      if (p === name && !was) bounce(sec, 16, 500);
+    });
     links.forEach(function(a){
       var on = a.getAttribute('href') === '#'+name;
       a.classList.toggle('on', on);
