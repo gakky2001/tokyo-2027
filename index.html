@@ -128,6 +128,10 @@ main > section.active{display:block}
 .route .mid{text-align:center;font-size:12px;color:var(--ink-soft);min-width:84px}
 .route .mid svg{width:84px;height:26px;display:block}
 .flight-meta{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
+.ride{display:flex;align-items:center;gap:12px;padding:10px 16px 12px;border-top:2px dashed var(--ink);line-height:1.4}
+.ride i{flex:none;font-style:normal;font-size:13px;padding:2px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--yellow)}
+.ride b{display:block;font-weight:400;font-size:16px}
+.ride small{display:block;font-size:13px;color:var(--ink-soft)}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
 
 /* ---------- 每日行程 ---------- */
@@ -314,7 +318,7 @@ main > section.active{display:block}
 .next-day button:active{transform:scale(.96)}
 /* 查路線 */
 .tag-route{font:inherit;font-size:13px;line-height:1.5;padding:2px 9px;cursor:pointer}
-.go::after{content:"";width:5px;height:5px;margin-left:2px;border-right:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
+.tag.go::after{content:"";width:5px;height:5px;margin-left:2px;border-right:2px solid var(--ink);border-top:2px solid var(--ink);transform:rotate(45deg)}
 /* 小按鈕的可點範圍比看到的大一點，手指比較好按 */
 .tag-route,.chip-btn,.stop .info-link{position:relative}
 .tag-route::before,.chip-btn::before,.stop .info-link::before{content:"";position:absolute;inset:-7px -4px}
@@ -528,6 +532,7 @@ footer .credit{font-size:12px;margin-top:10px}
         <div class="pt"><b>14:55</b><span>成田 NRT T1</span></div>
       </div>
       <div class="flight-meta"><span class="chip">台灣時間出發</span><span class="chip">日本時間抵達（+1h）</span></div>
+      <div class="ride"><i>送機</i><span><b>07:45 從家上車</b><small>肯驛國際・已預約 2 人・共 875 元</small></span></div>
     </article>
     <article class="card flight back">
       <div class="flight-top"><span class="no">回程 MM623</span><span class="d">03/04（四）</span></div>
@@ -540,6 +545,7 @@ footer .credit{font-size:12px;margin-top:10px}
         <div class="pt"><b>20:00</b><span>桃園 TPE T1</span></div>
       </div>
       <div class="flight-meta"><span class="chip">日本時間出發</span><span class="chip">台灣時間抵達</span></div>
+      <div class="ride"><i>接機</i><span><b>20:00 桃園機場接機</b><small>肯驛國際・已預約 2 人・共 475 元</small></span></div>
     </article>
   </div>
 </section>
@@ -807,8 +813,8 @@ footer .credit{font-size:12px;margin-top:10px}
     {date:'02/27', wd:'六', title:'出發！秋葉原第一晚', sub:'桃園 → 成田 → 秋葉原', art:'plane',
      meals:[{x:'台灣家中'},{x:'便利商店'},{fold:1,l:[{x:'燒肉：★やまの',k:'yamano'},{x:'燒肉：もとやま',k:'motoyama'},{x:'燒肉：笑',k:'sho'},{x:'燒肉：トラジ',k:'toraji'},{x:'燒肉：Yakiushi',k:'yakiushi'}]}],
      items:[
-      {t:'07:50', tw:1, x:'從家出發', tag:'shuttle', tagx:'機場接送', note:'約 50 分鐘到桃園機場', move:1},
-      {t:'08:40', tw:1, x:'抵達桃園機場 第一航廈・候機'},
+      {t:'07:45', tw:1, x:'從家出發', tag:'shuttle', tagx:'機場接送', note:'肯驛國際・已預約 07:45 上車・約 50 分鐘到桃園機場', move:1},
+      {t:'08:35', tw:1, x:'抵達桃園機場 第一航廈・候機'},
       {t:'10:40', tw:1, x:'樂桃 MM626 起飛', tag:'plane', note:'飛行 3 小時 15 分', move:1},
       {t:'14:55', x:'抵達成田機場 T1・出關', note:'出關推估 45 分鐘（以下為日本時間）'},
       {t:'15:42', x:'成田機場 → 日暮里', r:'成田空港第1ターミナル駅>日暮里駅', tag:'train', tagx:'Skyliner', note:'36 分鐘・來不及就順延一班', move:1},
@@ -889,7 +895,7 @@ footer .credit{font-size:12px;margin-top:10px}
       {t:'14:40', x:'成田機場 候機'},
       {t:'16:40', x:'樂桃 MM623 起飛', tag:'plane', note:'飛行 4 小時 20 分', move:1},
       {t:'20:00', tw:1, x:'抵達桃園機場', note:'台灣時間・出關推估 30 分鐘'},
-      {t:'20:30', tw:1, x:'桃園機場 → 家', tag:'shuttle', tagx:'機場接送', note:'約 50 分鐘', move:1},
+      {t:'20:30', tw:1, x:'桃園機場 → 家', tag:'shuttle', tagx:'機場接送', note:'肯驛國際・已預約 20:00 接機（航班抵達時間）・車程約 50 分鐘', move:1},
       {t:'21:20', tw:1, x:'到家！'}
      ]}
   ];
@@ -1265,8 +1271,6 @@ footer .credit{font-size:12px;margin-top:10px}
       {id:'t-bus1', x:'買 秋葉原 → 河口湖 京成巴士票（02/28 07:20）', s:'一天只有一班・乘車 1 個月前才能買，01/28 前買不到', open:'01/28'},
       {id:'t-bus2', x:'買 河口湖 → 東京車站 高速巴士票（03/01 16:30）', s:'乘車 1 個月前的同一天開賣', open:'02/01'},
       {id:'t-sky2', x:'買 Skyliner 回程票（03/04 日暮里 → 成田）', s:'網路預約從乘車 1 個月前開始', open:'02/04'},
-      {id:'t-pick1', x:'預約機場接送 去程（02/27 07:50 從家出發）'},
-      {id:'t-pick2', x:'預約機場接送 回程（03/04 20:30 桃園機場）'},
       {id:'t-net', x:'買 環亞電訊 網卡／eSIM', s:'比較蝦皮和官網哪邊便宜'},
       {id:'t-ins', x:'投保 旅平險／不便險'},
       {id:'t-jpy', x:'換日幣'},
@@ -1286,7 +1290,7 @@ footer .credit{font-size:12px;margin-top:10px}
       {id:'b-app', x:'下載 東京迪士尼度假區 App、富士五湖周遊巴士時刻表'},
       {id:'b-weather', x:'看東京和河口湖天氣，調整衣物'},
       {id:'b-charge', x:'前一晚：手機、行動電源充飽電'},
-      {id:'b-pickup', x:'前一晚：再次確認機場接送時間'}
+      {id:'b-pickup', x:'前一晚：再次確認機場接送時間', s:'肯驛國際・02/27 07:45 從家上車'}
     ],
     luggage: [
       {g:'證件與錢', items:[
